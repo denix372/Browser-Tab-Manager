@@ -1,0 +1,185 @@
+Punctaj obtinut:
+Total: 100/100
+Valgrind: 20/20
+Tema 1 SDA
+
+1. Structuri
+-in prima parte a codului am implementat structurile asa cum sunt mentionate
+in enunt. Pe langa page, tab si browser am adaugat structura unei stive si a
+unei liste de tab-uri. Mentiune pentru acestea, au fost implementate cu
+ajutorul cursului lui Serban Radu de la seria CC
+
+2. Functii
+Functii predefinite
+-Am adaugat propria functie de a copia 2 siruri de caractere, functia este
+similara cu memcpy sau strncpy. Aceasta copiaza caracter cu caracter in memorie
+din sirul src in sirul dest
+
+Functii pentru pagini
+-Functia default_page initalizeaza o pagina cu credidentialele default (url,
+descriere si id). Retureaza pointer la acea pagina
+-Am adaugat o functie copy_page care copiaza o pagina in alta
+si o returneaza (din nou pointer la acea pagina). O sa fie utila la inserare
+stive, liste, functia PAGE, BACKWARD SI FORWARD etc.
+-Functia free_page elibereaza memoria pentru o pagina , si toate campurile ei
+alocate, in cazul acesta doar descrierea.
+-Functia find_page este utiliza in cazul functiei PAGE, ajuta la modularizarea
+codului si o sa faca anumite functii mai vizibile
+
+Observatie: Pe parcursul acestui document m-am referit pentru pointeri la structuri
+ca fiind doar structuri pentru a intelege mai usor operatiile (evident toata
+tema este facuta cu pointeri si cu acestia lucram ca atare)
+
+Functii pentru stive
+
+-Operatiile push si pop sunt operatiile clasice pentru operarea cu stive.
+Acestea sunt preluate din cursul domnului Serban Radu. Functiile returneaza
+stiva la apelarea acestora.
+-Functia print_stack_rerverse afiseaza o stiva invers (necesara pentru functia
+Forward ). Aceasta pune datele in alta stiva si o afiseaza pe cea auxiliara.
+Inserarea se face pe principiul LIFO si deci a doua stiva contine elementele
+inversate.
+
+Functii pentru tab-uri
+-Functia free_tab elibereaza si ea campurile unui tab. Se fac verificari pentru
+a nu se elibera zone de memorie nealocate
+
+-Functia get_current_tab returneaza o lista iterata pana la tab ul curent.
+Am facut aceasta functie pentru a modulariza codul, este folosita in CLOSE,
+NEXT, PREV etc.
+-Analog si functia get_tab_by_id returneaza o lista iterata pana la un tab cu
+un id specificat. Daca nu se gaseste se returneaza NULL, este si ea utila
+pentru modularizarea codului
+-init_for_back_stacks initalizeaza stivele dintr-un tab, lucru util pe
+parcursul codului pentru a nu avea probleme cu memoria initializata si
+eliberarea ei
+
+Functii pentru liste
+-functii sunt si ele generice, preluate din curs, dar cu mici modificari
+-Functia de initializare, creeaza o lista cu santinela. Pe langa asta, nise
+cere un nod cu id-ul 0 care niciodata nu va fi sters, util dpdv structural sa
+il initalizam tot aici. Mai intain schimbam pointerii astfel incat santinela
+sa pointeze la ea insasi (pentru ca e o lista circulara), apoi sa pointeze
+la nodul default. (next si prev). Astfel se initializeaza 2 noduri care
+pointeaza unul la altul, reprezentand lista de tab uri.
+
+-Functia de inserare este generica cu modificarea ca un nod acm este un tab
+intreg si este necesar sa copiem datele din pagina deoarece avem o structura
+-Functiile de eliminare si eliberare sunt si ele generale, cu modificarile
+pentru lista de tab uri
+
+3. Cerinte
+1) NEW_TAB: Functia initializeaza un tab cu pagina default cu campurile cerute,
+intializeaza stivele si il inseareaza in lista de tab uri a browser-ului.
+Se elibereaza memoria care a fost folosita pentru a insera un nou tab in
+lista browserului. Se creste index-ul, acesta este folosit pentru a asigura
+ca fiecare tab are un id unic chiar si cand acesta se sterge din lista.
+
+2) CLOSE: Se verifica mai intai daca se incearca sa se inchida tab ul cu id-ul
+0 si se afiseaza un measaj corespunzator in caz afirmativ. Functia
+get_current_tab parcurge lista de tab uri din lista browser ului si retureaza
+lista cu tab-ul curent drept head. Se schimba pointerii pentru tab ul respectiv
+si se sterge/elimina din lista. Functia elim elibereaza si memoria pentru
+acest tab
+
+3) OPEN: functia get_tab_by_id returneaza lista parcurasa pana la tab ul cu
+id-ul specificat. Se returneaza NULL daca nu este gasit un astfel de tab, si se
+afiseaza mesajul corespunzator in acest caz. Daca se gaseste tab ul se va seta
+drept noul tab curent al browser-ului
+
+4) NEXT: Se foloseste din nou functia get_current_tab pentru a gasi tab ul
+current in lista si se returneaza lista iterata pana la acesta.
+Ne asigura ca sarim peste santinela si setam tab-ul curent ca urmatorul tab
+din lista
+
+5) PREV: Se foloseste din nou functia get_current_tab pentru a gasi tab ul
+current in lista si se returneaza lista iterata pana la acesta.
+Ne asigura ca trecem inapoi peste santinela si setam tab-ul curent ca tab ul
+anterior din lista
+
+6) PAGE:Functia find_page cauta in lista aux un tab cu pagina care are id-ul
+cerut si se retureaza lista interata pana la acel tab. Daca nu se gaseste un
+astfel de tab se afiseaza mesajul corespunzator. Pagina veche va fi pusa in
+stiva BACKWARD si se va seta noua pagina curenta ca pagina curent in tab ul
+curent al browser-ului. Asa cum se mentioneaza si in cerinta, continutul stivei
+FORWARD va fi sters si eliberat dupa stergere se va seta stiva FORWARD ca fiind
+goala
+
+7) BACKWARD: se verifica daca stiva BACKWARD este goala si in caz afirmativ se
+afiseaza mesajul de eroare. Vom retina pagina veche a browser-ului curent din
+stiva BACKWARD in stiva FORWARD (aplicam operatia push Forward). Noua pagina a
+browser-ului devine ultima pagina din stiva BACKWARD. Avem grija sa eliberam
+vechea pagina a browserului curent si vom elimina ultima pagina din stiva
+BACKWARD care a fost pusa in stiva FORWARD
+
+
+8) FORWARD se verifica daca stiva FORWARD este goala si in caz afirmativ se
+afiseaza mesajul de eroare. Vom retina pagina veche a browser-ului curent din
+stiva FORWARD in stiva BACKWARD (aplicam operatia push Backward). Noua pagina a
+browser-ului devine ultima pagina din stiva FORWARD. Avem grija sa eliberam
+vechea pagina a browserului curent si vom elimina ultima pagina din stiva
+FORWARD care a fost pusa in stiva BACKWARD
+
+
+*Obs: ne ajuta de fuctia copy_page pentru a returna o pagina duplicata a stivei
+trimise ca parametru.
+
+*Obs: se foloseste operatia peek specifica stivelor pentru a prelua ultimul
+element adaugat in stivele Backward si Forward, dar pentru simplitate am ales
+sa accesez direct
+
+9) Functia PRINT primeste lista browserului ciclata pana la tab ul curent
+Daca este goala, iesim din functie
+Vom parcurge astfel inca odata lista element, cu element si afisam descrierea
+pentru fiecare tab in parte. Vom circula prin lista pana cand ajugem la tab-ul
+curent din nou (liste devin echivalente). Nu uitam sa tratam cazul in care
+intalnim santinela
+Afisam de asemnea si descrierea tab ului curent
+
+10) Functia PRINT_HISTORY, parcurge lista browserului pana la intalnirea
+tabului curent si returneaza lista care are drept head tab ul curent.
+Daca nu se gaseste se afiseaza mesajul corespunzator.
+Se va afisa, conform logicii, stiva forward dar invers si stiva backward in
+mod normal
+
+4.MAIN
+
+Functia get_id formeaza un numar din caracterele numerice gasite intr-un sir
+de caractere. Ne ajuta in cazul functiilor care se apeleaza cu un id (OPEN,
+PAGE, PRINT_HISTORY). Se preia doar singurul numar gasit la inceput
+
+functia read_page va aloca memorie pentru pagina si pentru descrierea ei.
+Se citeste fiecare camp. Id-urile paginilor nu se pot citi cum trebuie si
+va trebui sa trecem peste caracterelele albe.  Pentru descriere se aloca
+memoria eficient ("exact cat trebuie")
+
+Functia read_tab citeste pagina pentru fiecare tab, initializeaza id ul
+si stivele.
+
+Functia read_list citeste numarul n care reprezinta numarul de pagini din lista
+si apoi n tab-uri din fisierul de intrare. Fiecare tab citit este inserat in
+lista auxiliara
+
+Main ul propriu zis
+-in main deschide fisierele pentru citire si scriere initalizam lista
+browserului si tab ul curent din browser cat si lista auxiliara in care sunt
+inserate tab urile cu paginile citite.
+Initializam un index pe care il vom atribuim tab urilor din lista browserului.
+Acesta va pastra unicitatea tab urilor chiar si cand se sterge un tab
+
+Intr-un while citim si gestionam fiecare apel de instructiune.
+Folosim functia get_id(instr + nr_caractere_instr_propriu-zisa) pentru a
+determina din sirul de dupa instructiune, numarul citit ca intreg.
+ (get_id(instr + 5), pentru ca sirul "PAGE 7" are dupa 5 caractere un numar)
+
+La final eliberam toate variabilele folosite (instr, listele de tab uri si
+browser-ul) si inchide fisierele.
+
+Obs: nu mai eliberam memoria pentru tab ul curent deoarece acesta este eliberat
+atunci cand eliberam lista de tab uri. Acesta contine un pointer la un tab din
+lista de tab-uri si nu un tab propriu-zis.
+
+Obs: Pentru diversificare am ales sa folosesc o lista de tab-uri si nu un
+vector de pagini. As fi putut sa utilizez doar o lista de pagini dar am dorit
+sa reutilizez lista de taburi pentru a avea mai putine structuri si de asemenea
+pentru simplitate si o mai buna intelegere
